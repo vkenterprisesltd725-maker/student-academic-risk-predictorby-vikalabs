@@ -16,6 +16,7 @@ class Sidebar(ctk.CTkFrame):
         
         if session.is_admin():
             self.add_nav_button("Students", "students")
+            self.add_nav_button("Attendance", "attendance")
             self.add_nav_button("Analytics", "analytics")
             self.add_nav_button("Reports", "reports")
         else:

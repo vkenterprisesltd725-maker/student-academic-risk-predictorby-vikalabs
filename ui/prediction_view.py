@@ -1,3 +1,4 @@
+import os
 import customtkinter as ctk
 from tkinter import messagebox
 from ui.theme import Theme
@@ -5,6 +6,7 @@ from ui.session import session
 from ui.components.risk_badge import RiskBadge
 from services.student_service import StudentService
 from services.prediction_service import PredictionService
+from services.report_service import ReportService
 
 class PredictionView(ctk.CTkFrame):
     def __init__(self, master, student_id: str = None, **kwargs):
@@ -20,7 +22,11 @@ class PredictionView(ctk.CTkFrame):
         
         if session.is_admin():
             self.analyze_btn = ctk.CTkButton(self.header_frame, text="Analyze Student", command=self.run_prediction)
-            self.analyze_btn.pack(side="right")
+            self.analyze_btn.pack(side="right", padx=5)
+            
+        # Download Report button for both Admin and Student
+        self.download_btn = ctk.CTkButton(self.header_frame, text="Download Report", fg_color=Theme.SUCCESS, hover_color="#27ae60", command=self.download_report)
+        self.download_btn.pack(side="right", padx=5)
             
         self.content_frame = ctk.CTkScrollableFrame(self, fg_color="transparent")
         self.content_frame.pack(fill="both", expand=True)
@@ -35,6 +41,7 @@ class PredictionView(ctk.CTkFrame):
         student_data = StudentService.get_student(self.student_id)
         if not student_data:
             ctk.CTkLabel(self.content_frame, text="Student data not found.").pack()
+            self.download_btn.configure(state="disabled")
             return
             
         # Basic Info
@@ -45,6 +52,7 @@ class PredictionView(ctk.CTkFrame):
         # Latest Prediction
         latest = PredictionService.get_latest_prediction(self.student_id)
         if latest:
+            self.download_btn.configure(state="normal")
             pred_frame = ctk.CTkFrame(self.content_frame)
             pred_frame.pack(fill="x", pady=10)
             
@@ -79,3 +87,15 @@ class PredictionView(ctk.CTkFrame):
             self.load_data()
         else:
             messagebox.showerror("Prediction Error", msg)
+            
+    def download_report(self):
+        try:
+            filepath = ReportService.generate_student_report(self.student_id)
+            if messagebox.askyesno("Report Generated", f"PDF generated successfully at:\n{filepath}\n\nDo you want to open it?"):
+                if os.name == 'nt':
+                    os.startfile(filepath)
+                else:
+                    import subprocess
+                    subprocess.call(['open', filepath])
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to generate report:\n{str(e)}")

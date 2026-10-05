@@ -9,6 +9,45 @@ logger = get_logger(__name__)
 
 class StudentService:
     @staticmethod
+    def get_sections() -> List[str]:
+        rows = fetch_all("SELECT name FROM sections ORDER BY name")
+        return [r['name'] for r in rows]
+
+    @staticmethod
+    def add_section(name: str) -> Tuple[bool, str]:
+        if not name or not name.strip():
+            return False, "Section name cannot be empty."
+        try:
+            execute_query("INSERT INTO sections (name) VALUES (?)", (name.strip().upper(),))
+            return True, "Section added successfully."
+        except sqlite3.IntegrityError:
+            return False, "Section already exists."
+        except Exception as e:
+            return False, str(e)
+
+    @staticmethod
+    def delete_section(name: str) -> Tuple[bool, str]:
+        try:
+            execute_query("DELETE FROM sections WHERE name = ?", (name.strip().upper(),))
+            # Optional: Move students to a default or leave them, but leaving is fine for now
+            return True, "Section deleted successfully."
+        except Exception as e:
+            return False, str(e)
+
+    @staticmethod
+    def update_section(old_name: str, new_name: str) -> Tuple[bool, str]:
+        if not new_name or not new_name.strip():
+            return False, "New section name cannot be empty."
+        try:
+            execute_query("UPDATE sections SET name = ? WHERE name = ?", (new_name.strip().upper(), old_name.strip().upper()))
+            # Update students as well
+            execute_query("UPDATE students SET section = ? WHERE section = ?", (new_name.strip().upper(), old_name.strip().upper()))
+            return True, "Section updated successfully."
+        except sqlite3.IntegrityError:
+            return False, "Section with that name already exists."
+        except Exception as e:
+            return False, str(e)
+    @staticmethod
     def create_student(student_data: Dict) -> Tuple[bool, str]:
         is_valid, errors = validate_student_record(student_data)
         if not is_valid:
@@ -17,14 +56,14 @@ class StudentService:
         try:
             query = """
                 INSERT INTO students (
-                    student_id, name, age, gender, department, semester, 
+                    student_id, name, age, gender, department, semester, section,
                     attendance, internal_marks, assignment_marks, previous_percentage,
                     study_hours, assignment_completion, participation, backlogs, extracurricular
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """
             params = (
                 student_data['student_id'], student_data['name'], student_data['age'],
-                student_data['gender'], student_data['department'], student_data['semester'],
+                student_data['gender'], student_data['department'], student_data['semester'], student_data.get('section', 'A'),
                 student_data['attendance'], student_data['internal_marks'], student_data['assignment_marks'],
                 student_data['previous_percentage'], student_data['study_hours'], 
                 student_data['assignment_completion'], student_data['participation'], 
@@ -57,7 +96,7 @@ class StudentService:
         try:
             query = """
                 UPDATE students SET
-                    name = ?, age = ?, gender = ?, department = ?, semester = ?, 
+                    name = ?, age = ?, gender = ?, department = ?, semester = ?, section = ?,
                     attendance = ?, internal_marks = ?, assignment_marks = ?, previous_percentage = ?,
                     study_hours = ?, assignment_completion = ?, participation = ?, backlogs = ?, 
                     extracurricular = ?, updated_at = CURRENT_TIMESTAMP
@@ -65,7 +104,7 @@ class StudentService:
             """
             params = (
                 student_data['name'], student_data['age'], student_data['gender'], 
-                student_data['department'], student_data['semester'], student_data['attendance'], 
+                student_data['department'], student_data['semester'], student_data.get('section', 'A'), student_data['attendance'], 
                 student_data['internal_marks'], student_data['assignment_marks'], 
                 student_data['previous_percentage'], student_data['study_hours'], 
                 student_data['assignment_completion'], student_data['participation'], 

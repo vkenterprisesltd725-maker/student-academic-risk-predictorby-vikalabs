@@ -45,7 +45,7 @@ class LoginView(ctk.CTkFrame):
             
         user_record = fetch_one("SELECT * FROM users WHERE username = ?", (username,))
         
-        if user_record and verify_password(password, user_record["password_hash"]):
+        if user_record and verify_password(user_record["password_hash"], password):
             session.login(username=username, role=user_record["role"], student_id=user_record["student_id"])
             self.switch_to_main()
         else:

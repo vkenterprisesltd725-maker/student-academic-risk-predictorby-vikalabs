@@ -9,6 +9,7 @@ from ui.student_view import StudentView
 from ui.prediction_view import PredictionView
 from ui.analytics_view import AnalyticsView
 from ui.report_view import ReportView
+from ui.teacher_attendance_view import TeacherAttendanceView
 from database.database import initialize_database
 
 ctk.set_appearance_mode("light")
@@ -66,6 +67,8 @@ class App(ctk.CTk):
             self.active_view = PredictionView(self.content_area, student_id=sid)
         elif view_name == "analytics" and session.is_admin():
             self.active_view = AnalyticsView(self.content_area)
+        elif view_name == "attendance" and session.is_admin():
+            self.active_view = TeacherAttendanceView(self.content_area)
         elif view_name == "reports" and session.is_admin():
             self.active_view = ReportView(self.content_area)
             
