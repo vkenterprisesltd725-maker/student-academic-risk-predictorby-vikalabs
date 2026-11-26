@@ -1,12 +1,17 @@
 import os
+import sys
 from pathlib import Path
 
-# Base directories
-BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
-MODELS_DIR = BASE_DIR / "models"
-REPORTS_DIR = BASE_DIR / "reports"
-DB_DIR = BASE_DIR / "database"
+# Base directories: BUNDLE_DIR holds read-only bundled assets (models, schema),
+# while RUNTIME_DIR holds writable data (database, reports, logs) next to the executable.
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+RUNTIME_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else BUNDLE_DIR
+
+BASE_DIR = BUNDLE_DIR
+DATA_DIR = RUNTIME_DIR / "data"
+MODELS_DIR = BUNDLE_DIR / "models"
+REPORTS_DIR = RUNTIME_DIR / "reports"
+DB_DIR = RUNTIME_DIR / "database"
 
 # Ensure directories exist
 for directory in [DATA_DIR, MODELS_DIR, REPORTS_DIR, DB_DIR]:

@@ -1,8 +1,10 @@
 import sqlite3
 import os
+import shutil
+import sys
 from contextlib import contextmanager
 from pathlib import Path
-from config.config import DB_PATH
+from config.config import DB_PATH, BUNDLE_DIR
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -65,7 +67,14 @@ def initialize_database(db_path=None):
     with open(schema_path, "r") as f:
         schema_sql = f.read()
 
-    db_path = db_path or DB_PATH
+    db_path = Path(db_path or DB_PATH)
+    if getattr(sys, "frozen", False) and not db_path.exists():
+        bundled_db = BUNDLE_DIR / "database" / "student_performance.db"
+        if bundled_db.exists():
+            db_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(bundled_db, db_path)
+            logger.info(f"Copied bundled seed database to {db_path}")
+
     with get_connection(db_path) as conn:
         try:
             conn.executescript(schema_sql)

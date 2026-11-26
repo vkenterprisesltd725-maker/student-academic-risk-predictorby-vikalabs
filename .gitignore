@@ -40,3 +40,8 @@ data/*.csv
 data/*.xlsx
 !data/README.md
 !data/.gitkeep
+
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
