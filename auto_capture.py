@@ -66,7 +66,9 @@ def run_automation():
     def step1_login():
         print("\n[1/11] Capturing Login screen...")
         grab_tk_window(app, f"{OUT}/01_login.png")
+        app.current_frame.username_entry.delete(0, "end")
         app.current_frame.username_entry.insert(0, "admin")
+        app.current_frame.password_entry.delete(0, "end")
         app.current_frame.password_entry.insert(0, "Admin@123")
         app.current_frame.handle_login()
         app.after(1200, step2_admin_dash)
@@ -190,7 +192,9 @@ def run_automation():
     # ── Step 11: Student login + dashboard ────────────────────────────────
     def step11_student_login():
         print("\n[11/11] Logging in as Student, capturing dashboard...")
+        app.current_frame.username_entry.delete(0, "end")
         app.current_frame.username_entry.insert(0, "STU0001")
+        app.current_frame.password_entry.delete(0, "end")
         app.current_frame.password_entry.insert(0, "STU0001")
         app.current_frame.handle_login()
         app.after(1500, step11_student_dash)

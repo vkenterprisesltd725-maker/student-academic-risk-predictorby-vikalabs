@@ -23,11 +23,13 @@ class LoginView(ctk.CTkFrame):
             self.login_frame, placeholder_text="Username / Student ID", width=250, height=40
         )
         self.username_entry.pack(pady=10)
+        self.username_entry.insert(0, "admin")
         
         self.password_entry = ctk.CTkEntry(
             self.login_frame, placeholder_text="Password", show="*", width=250, height=40
         )
         self.password_entry.pack(pady=10)
+        self.password_entry.insert(0, "Admin@123")
         
         self.login_button = ctk.CTkButton(
             self.login_frame, text="Login", width=250, height=40, font=Theme.TITLE_FONT,
